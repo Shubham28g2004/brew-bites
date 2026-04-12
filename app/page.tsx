@@ -1,85 +1,167 @@
-// Brew & Bites Cafe - Dark Theme (Next.js + Tailwind)
+'use client';
+import { useState } from "react";
+
+interface Item {
+  name: string;
+  price: number;
+  img: string;
+  quantity: number;
+}
 
 export default function Home() {
-  return (
-    <div className="min-h-screen bg-gray-950 text-gray-200">
+  const [cart, setCart] = useState<Item[]>([]);
+  const [cartOpen, setCartOpen] = useState(false);
 
-      {/* Navbar */}
-      <nav className="flex justify-between items-center p-4 bg-gray-900 shadow-lg">
-        <h1 className="text-2xl font-bold text-yellow-400">Brew & Bites</h1>
-        <div className="space-x-6 text-gray-300">
-          <a href="#menu" className="hover:text-yellow-400">Menu</a>
-          <a href="#about" className="hover:text-yellow-400">About</a>
-          <a href="#contact" className="hover:text-yellow-400">Contact</a>
-        </div>
+  const menuItems = [
+    { name: "Cappuccino", price: 120, img: "https://images.unsplash.com/photo-1509042239860-f550ce710b93" },
+    { name: "Latte", price: 140, img: "https://images.unsplash.com/photo-1498804103079-a6351b050096" },
+    { name: "Cold Coffee", price: 150, img: "https://images.unsplash.com/photo-1461023058943-07fcbe16d735" },
+    { name: "Sandwich", price: 180, img: "https://images.unsplash.com/photo-1554433607-66b5efe9d304" },
+    { name: "Burger", price: 200, img: "https://images.unsplash.com/photo-1550547660-d9450f859349" },
+    { name: "Brownie", price: 160, img: "https://images.unsplash.com/photo-1606313564200-e75d5e30476c" }
+  ];
+
+  const addToCart = (item: any) => {
+    setCart((prev) => {
+      const existing = prev.find((i) => i.name === item.name);
+      if (existing) {
+        return prev.map((i) =>
+          i.name === item.name ? { ...i, quantity: i.quantity + 1 } : i
+        );
+      }
+      return [...prev, { ...item, quantity: 1 }];
+    });
+    setCartOpen(true);
+  };
+
+  const decreaseQty = (item: any) => {
+    setCart((prev) =>
+      prev
+        .map((i) =>
+          i.name === item.name ? { ...i, quantity: i.quantity - 1 } : i
+        )
+        .filter((i) => i.quantity > 0)
+    );
+  };
+
+  const total = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
+
+  const handleOrder = () => {
+    alert("✅ Order placed successfully!");
+    setCart([]);
+    setCartOpen(false);
+  };
+
+  return (
+    <div className="min-h-screen bg-black text-white overflow-x-hidden">
+
+      {/* HEADER */}
+      <nav className="flex justify-between items-center px-8 py-4 border-b border-gray-800">
+        <h1 className="text-2xl font-bold">☕ Brew & Bites</h1>
+        <button onClick={() => setCartOpen(true)}>🛒 {cart.length}</button>
       </nav>
 
-      {/* Hero Section */}
-      <section className="text-center py-20 bg-gradient-to-b from-gray-900 to-gray-950">
-        <h2 className="text-5xl font-bold mb-4 text-yellow-400">
-          Brewed to Perfection ☕
-        </h2>
-        <p className="mb-6 text-gray-400 text-lg">
-          Experience rich flavors and cozy vibes at Brew & Bites
-        </p>
-        <button className="bg-yellow-400 text-black px-6 py-3 rounded-xl font-semibold hover:scale-105 transition">
-          Order Now
-        </button>
+      {/* HERO */}
+      <section className="h-[300px] flex flex-col justify-center items-center text-center">
+        <h2 className="text-4xl font-bold mb-4">Delicious Food Delivered Fast</h2>
+        <p className="text-gray-400 mb-6">Fresh coffee & snacks at your fingertips</p>
+        <a href="#menu">
+          <button className="bg-white text-black px-6 py-3 rounded-lg">
+            Explore Menu
+          </button>
+        </a>
       </section>
 
-      {/* Menu Section */}
-      <section
+      {/* MENU */}
+      <div
         id="menu"
-        className="p-10 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-8"
+        className={`w-full px-8 pb-10 transition-all duration-300 ${cartOpen ? "pr-80" : ""}`}
       >
-        {[
-          { name: "Cappuccino", price: "₹120" },
-          { name: "Latte", price: "₹140" },
-          { name: "Cold Coffee", price: "₹150" },
-          { name: "Sandwich", price: "₹180" },
-          { name: "Burger", price: "₹200" },
-          { name: "Brownie", price: "₹160" },
-        ].map((item, i) => (
-          <div
-            key={i}
-            className="bg-gray-900 p-6 rounded-2xl shadow-xl hover:scale-105 transition"
-          >
-            <h3 className="text-xl font-semibold text-yellow-400">
-              {item.name}
-            </h3>
-            <p className="text-gray-400 mt-2">Freshly prepared delight.</p>
-            <p className="mt-3 font-bold">{item.price}</p>
-            <button className="mt-4 bg-yellow-400 text-black px-4 py-2 rounded-lg hover:bg-yellow-300 transition">
-              Add to Cart
-            </button>
+        <h2 className="text-2xl font-bold mb-6">Menu</h2>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+          {menuItems.map((item) => {
+            const cartItem = cart.find((i) => i.name === item.name);
+
+            return (
+              <div key={item.name} className="bg-gray-900 rounded-xl overflow-hidden">
+                <img src={item.img} className="w-full h-40 object-cover" />
+
+                <div className="p-4">
+                  <h3 className="text-lg font-semibold">{item.name}</h3>
+                  <p className="text-gray-400">₹{item.price}</p>
+
+                  {!cartItem ? (
+                    <button
+                      onClick={() => addToCart(item)}
+                      className="mt-3 bg-white text-black px-4 py-2 rounded"
+                    >
+                      Add
+                    </button>
+                  ) : (
+                    <div className="mt-3 flex items-center gap-3">
+                      <button onClick={() => decreaseQty(item)} className="bg-gray-700 px-3">-</button>
+                      <span>{cartItem.quantity}</span>
+                      <button onClick={() => addToCart(item)} className="bg-gray-700 px-3">+</button>
+                    </div>
+                  )}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* CART */}
+      <div
+        className={`fixed top-0 right-0 h-full w-80 bg-gray-900 p-6 transform transition-transform duration-300 ${cartOpen ? "translate-x-0" : "translate-x-full"}`}
+      >
+        <button
+          onClick={() => setCartOpen(false)}
+          className="absolute top-4 right-4 text-xl"
+        >
+          ✕
+        </button>
+
+        <h2 className="text-xl mb-6">Your Cart</h2>
+
+        {cart.length === 0 ? (
+          <p className="text-gray-500">Cart is empty</p>
+        ) : (
+          <div className="space-y-2">
+            {cart.map((item) => (
+              <div key={item.name} className="flex justify-between">
+                <span>{item.name} x {item.quantity}</span>
+                <span>₹{item.price * item.quantity}</span>
+              </div>
+            ))}
           </div>
-        ))}
+        )}
+
+        <div className="mt-6 border-t pt-4">
+          <div className="flex justify-between">
+            <span>Total</span>
+            <span>₹{total}</span>
+          </div>
+
+          <button
+            onClick={handleOrder}
+            className="mt-4 w-full bg-green-500 py-2 rounded"
+          >
+            Order Now
+          </button>
+        </div>
+      </div>
+
+      {/* ABOUT */}
+      <section className="mt-10 px-6 py-8 bg-gray-900 text-center">
+        <h2 className="text-2xl font-bold mb-2">About Us</h2>
+        <p className="text-gray-400">We serve fresh coffee and delicious snacks with love.</p>
+        <p className="mt-2">📞 +91 21292 12921</p>
       </section>
 
-      {/* About Section */}
-      <section id="about" className="p-10 text-center bg-gray-900">
-        <h2 className="text-3xl font-bold text-yellow-400 mb-4">
-          About Us
-        </h2>
-        <p className="text-gray-400 max-w-xl mx-auto">
-          Brew & Bites is your go-to place for premium coffee, delicious snacks,
-          and a relaxing ambiance. We blend taste with comfort to give you the
-          perfect cafe experience.
-        </p>
-      </section>
-
-      {/* Contact Section */}
-      <section id="contact" className="p-10 text-center">
-        <h2 className="text-3xl font-bold text-yellow-400 mb-4">
-          Contact Us
-        </h2>
-        <p className="text-gray-400">Email: brewbites@example.com</p>
-        <p className="text-gray-400">Phone: +91 98765 43210</p>
-      </section>
-
-      {/* Footer */}
-      <footer className="text-center p-4 bg-gray-900 text-gray-500">
-        © 2026 Brew & Bites Cafe | Designed with ❤️
+      <footer className="text-center py-4 border-t border-gray-800 text-gray-500">
+        © 2026 Brew & Bites
       </footer>
     </div>
   );
